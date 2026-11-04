@@ -1,0 +1,4 @@
+# Pinned so that the deployed demo is reproducible; bump together with releases.
+dissmodel==0.6.6
+dissmodel-abm @ git+https://github.com/DisSModel/dissmodel-abm@v0.2.0
+streamlit>=1.30

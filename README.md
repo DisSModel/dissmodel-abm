@@ -120,7 +120,7 @@ original defaults:
 
 ```bash
 python examples/cli/run_logo.py schelling --seed 3
-streamlit run examples/streamlit/logo_explorer.py
+streamlit run demo/app.py
 ```
 
 `examples/cli/fire_brigade.py` shows agents and a cellular automaton
@@ -188,10 +188,11 @@ src/dissmodel_abm/
 │   ├── network.py     # SocialNetwork, Message
 │   └── model.py       # AgentModel: seed, placement, derived bands
 └── models/            # ports of TerraME logo
+demo/                  # self-contained Streamlit app (Hugging Face Space)
 examples/
-├── cli/run_logo.py
-├── cli/fire_brigade.py   # agents + a dissmodel-ca automaton on one backend
-└── streamlit/logo_explorer.py
+└── cli/
+    ├── run_logo.py
+    └── fire_brigade.py   # agents + a dissmodel-ca automaton on one backend
 tests/
 ├── test_core.py
 ├── test_network.py
