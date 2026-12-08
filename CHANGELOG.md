@@ -7,7 +7,11 @@
   `maze` transcribed from `data/*.labyrinth`). Written from the Lua code
   before any golden output of these models existed; their comparison with
   TerraME will come with terrame-goldens v0.2.0.
-- `examples/cli/run_logo.py`: the three new models.
+- `SpatialPD`, `Heatbugs` and `Sugarscape`: with them, every model of
+  `logo` 0.5.6 has a port (12 of 12). `SpatialPD` draws no random numbers
+  (comparable cell by cell); it is missing from `logo`'s `load.lua`.
+  `Sugarscape` carries the sugar map of `data/default.pgm`.
+- `examples/cli/run_logo.py` and the Streamlit explorer: the six new models.
 
 ## [0.2.0] — 2026-10-22
 

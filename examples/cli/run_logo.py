@@ -21,11 +21,11 @@ import numpy as np
 
 from dissmodel.core import Environment
 from dissmodel_abm.models import (
-    Ants, Disease, GrowingSociety, Labyrinth, LifeCycle, Overpopulation, PredatorPrey, Schelling,
-    SingleAgent,
+    Ants, Disease, GrowingSociety, Heatbugs, Labyrinth, LifeCycle, Overpopulation, PredatorPrey,
+    Schelling, SingleAgent, SpatialPD, Sugarscape,
 )
 from dissmodel_abm.models import (
-    ants, growing_society, labyrinth, life_cycle, overpopulation, predator_prey, schelling,
+    ants, growing_society, labyrinth, life_cycle, overpopulation, predator_prey, schelling, spatial_pd,
 )
 
 MODELS = {
@@ -48,17 +48,24 @@ MODELS = {
                        lambda m: f"agents = {m.agents}, full cells = {m.full}"),
     "labyrinth": (Labyrinth, 1000, "state", labyrinth.COLORS, labyrinth.LABELS,
                   lambda m: f"exit found = {bool(m.found)}"),
+    "spatial_pd": (SpatialPD, 200, "strategy", spatial_pd.COLORS, spatial_pd.LABELS,
+                   lambda m: f"cooperators = {m.count(spatial_pd.COOPERATE) + m.count(spatial_pd.NEWCOOPERATE)}"),
+    "heatbugs": (Heatbugs, 100, "temp", None, None,
+                 lambda m: f"unhappiness = {m.unhappiness:.1f}, mean temperature = {m.mean_temperature:.2f}"),
+    "sugarscape": (Sugarscape, 50, "sugar", None, None,
+                   lambda m: f"population = {m.population}, wealth = {m.wealth:.1f}, fit = {m.fit:.2f}"),
 }
 
 
 def state_sha256(model) -> str:
     """SHA-256 of all bands or, for a model without space, of the agents' states."""
     h = hashlib.sha256()
-    if not hasattr(model, "cs"):
+    backend = model.cs.backend if hasattr(model, "cs") else getattr(model, "backend", None)
+    if backend is None:
         for agent in model.society:
             h.update(f"{agent.id}:{agent.state}:{agent.counter}".encode())
         return h.hexdigest()
-    for name, arr in sorted(model.cs.backend.arrays.items()):
+    for name, arr in sorted(backend.arrays.items()):
         h.update(name.encode())
         h.update(np.ascontiguousarray(arr).tobytes())
     return h.hexdigest()
@@ -85,7 +92,7 @@ def main() -> None:
         from dissmodel.visualization import RasterMap
 
         RasterMap(
-            backend=model.cs.backend,
+            backend=model.cs.backend if hasattr(model, "cs") else model.backend,
             band=band,
             title=args.model,
             color_map=colors,

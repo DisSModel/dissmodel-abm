@@ -105,7 +105,7 @@ from TerraME and the places where this package differs.
 
 ## Models ported from TerraME `logo`
 
-Nine of the twelve models of [`logo`](https://github.com/TerraME/logo)
+All twelve models of [`logo`](https://github.com/TerraME/logo)
 (version 0.5.6), written to follow the Lua code rule by rule, with the
 original defaults:
 
@@ -120,6 +120,9 @@ original defaults:
 | `GrowingSociety` | unbounded growth by `reproduce`, agents sharing a cell | 60 |
 | `Overpopulation` | `reproduce`, `die` by crowding of the neighborhood | 60 |
 | `Labyrinth` | space read from a map, `move`, `leave`; maps `room`, `crossRoom`, `maze` | 1000 |
+| `SpatialPD` | spatial prisoner's dilemma, one agent per cell, no random numbers (missing from `logo`'s `load.lua`) | 200 |
+| `Heatbugs` | agents heating cells, diffusion, moves to the best empty neighbor | 100 |
+| `Sugarscape` | sugar map, cross neighborhood with vision, mating, inheritance, random order each step | 50 |
 
 ```bash
 python examples/cli/run_logo.py schelling --seed 3
@@ -207,7 +210,6 @@ tests/
 - Vector space: `CellSpace` over polygons of a `GeoDataFrame`, with the
   neighborhoods of `dissmodel.geo.vector`.
 - Several named placements per agent (TerraME's `placement` argument).
-- The remaining `logo` models (`Sugarscape`, `Heatbugs`, `SpatialPD`).
 - Runs of the original models in `terrame-docker`, over many seeds, to
   compare distributions instead of single charts.
 
