@@ -14,7 +14,11 @@ import numpy as np
 import pytest
 
 from dissmodel.core import Environment
-from dissmodel_abm.models import Ants, Disease, LifeCycle, PredatorPrey, Schelling, SingleAgent
+from dissmodel_abm.models import (
+    Ants, Disease, GrowingSociety, Labyrinth, LifeCycle, Overpopulation, PredatorPrey, Schelling,
+    SingleAgent,
+)
+from dissmodel_abm.models import labyrinth as lab_mod
 from dissmodel_abm.models import ants as ants_mod
 from dissmodel_abm.models import predator_prey as pp_mod
 from dissmodel_abm.models import schelling as sch_mod
@@ -57,6 +61,9 @@ def digest(model) -> str:
         (LifeCycle, 40, {}),
         (Ants, 40, {"dimension": 30}),
         (Disease, 15, {"quantity": 300}),
+        (GrowingSociety, 25, {}),
+        (Overpopulation, 30, {}),
+        (Labyrinth, 200, {"labyrinth": "maze"}),
     ],
 )
 def test_same_seed_same_state(cls, steps, params):
@@ -270,3 +277,69 @@ def test_disease_peak_matches_reference_chart():
         steps.append(int(np.argmax(data)) + 1)
     assert 600 < np.median(peaks) < 720
     assert 9 <= np.median(steps) <= 11
+
+
+# -- GrowingSociety ----------------------------------------------------------------------------
+
+
+def test_growing_society_only_grows_and_children_share_the_parent_cell():
+    env = Environment(start_time=1, end_time=1)
+    m = GrowingSociety(seed=2)
+    sizes = [len(m.society)]
+    for _ in range(30):
+        m.execute()
+        sizes.append(len(m.society))
+    assert all(b >= a for a, b in zip(sizes, sizes[1:], strict=False))
+    assert m.cs.occupancy.sum() == len(m.society)
+    del env
+
+
+def test_growing_society_mean_growth_is_1_2_per_step():
+    # every agent reproduces with p = 0.2 and none dies: E[N_t] = 1.2^t
+    finals = [run(GrowingSociety, 15, seed=s).agents for s in range(200)]
+    assert abs(np.mean(finals) / 1.2 ** 15 - 1) < 0.15
+
+
+# -- Overpopulation ----------------------------------------------------------------------------
+
+
+def test_overpopulation_counts_match_the_space():
+    env = Environment(start_time=1, end_time=1)
+    m = Overpopulation(seed=4)
+    for _ in range(40):
+        m.execute()
+        assert m.agents == len(m.society) == m.cs.occupancy.sum()
+        assert m.full == (m.cs.occupancy > 0).sum() <= m.agents
+    del env
+
+
+def test_overpopulation_agent_with_crowded_neighborhood_dies():
+    env = Environment(start_time=1, end_time=1)
+    m = Overpopulation(seed=0, dim=3, quantity=9)  # full 3 x 3: no empty cell to move to
+    center = next(a for a in m.society if (a.cell.x, a.cell.y) == (1, 1))
+    center.execute()  # reproducing or not, its eight neighbors stay occupied
+    assert not center.is_alive  # 8 > 3
+    del env
+
+
+# -- Labyrinth ---------------------------------------------------------------------------------
+
+
+def test_labyrinth_maps_are_rectangular_and_have_one_exit():
+    for name, lines in lab_mod.LABYRINTHS.items():
+        grid = lab_mod.labyrinth_grid(lines)
+        assert (grid == lab_mod.EXIT).sum() == 1, name
+
+
+def test_labyrinth_agent_walks_on_empty_cells_until_it_finds_the_exit():
+    env = Environment(start_time=1, end_time=1)
+    m = Labyrinth(seed=1)
+    agent = m.society.agents[0]
+    for _ in range(1000):
+        m.execute()
+        if agent.done:
+            break
+        assert agent.cell.state == lab_mod.EMPTY
+    assert agent.done and agent.cell is None
+    assert m.found == 1 and (m.cs.backend.arrays["state"] == lab_mod.EXIT).sum() == 0
+    del env

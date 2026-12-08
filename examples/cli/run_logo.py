@@ -20,8 +20,13 @@ import hashlib
 import numpy as np
 
 from dissmodel.core import Environment
-from dissmodel_abm.models import Ants, Disease, LifeCycle, PredatorPrey, Schelling, SingleAgent
-from dissmodel_abm.models import ants, life_cycle, predator_prey, schelling
+from dissmodel_abm.models import (
+    Ants, Disease, GrowingSociety, Labyrinth, LifeCycle, Overpopulation, PredatorPrey, Schelling,
+    SingleAgent,
+)
+from dissmodel_abm.models import (
+    ants, growing_society, labyrinth, life_cycle, overpopulation, predator_prey, schelling,
+)
 
 MODELS = {
     # name: (class, finalTime of the original, band to draw, colors, labels, summary)
@@ -37,6 +42,12 @@ MODELS = {
              lambda m: f"food = {m.food}"),
     "disease": (Disease, 30, None, None, None,
                 lambda m: f"S = {m.susceptible}, I = {m.infected}, R = {m.recovered}"),
+    "growing_society": (GrowingSociety, 60, "state", growing_society.COLORS, growing_society.LABELS,
+                        lambda m: f"agents = {m.agents}"),
+    "overpopulation": (Overpopulation, 60, "state", overpopulation.COLORS, overpopulation.LABELS,
+                       lambda m: f"agents = {m.agents}, full cells = {m.full}"),
+    "labyrinth": (Labyrinth, 1000, "state", labyrinth.COLORS, labyrinth.LABELS,
+                  lambda m: f"exit found = {bool(m.found)}"),
 }
 
 

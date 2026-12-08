@@ -105,7 +105,7 @@ from TerraME and the places where this package differs.
 
 ## Models ported from TerraME `logo`
 
-Six of the twelve models of [`logo`](https://github.com/TerraME/logo)
+Nine of the twelve models of [`logo`](https://github.com/TerraME/logo)
 (version 0.5.6), written to follow the Lua code rule by rule, with the
 original defaults:
 
@@ -117,6 +117,9 @@ original defaults:
 | `LifeCycle` | births and deaths by age, agents sharing a cell | 100 |
 | `Ants` | `void` placement, `enter`, bands written by agents, evaporation | 450 |
 | `Disease` | social network redrawn every step, messages with delay; no space | 30 |
+| `GrowingSociety` | unbounded growth by `reproduce`, agents sharing a cell | 60 |
+| `Overpopulation` | `reproduce`, `die` by crowding of the neighborhood | 60 |
+| `Labyrinth` | space read from a map, `move`, `leave`; maps `room`, `crossRoom`, `maze` | 1000 |
 
 ```bash
 python examples/cli/run_logo.py schelling --seed 3
@@ -204,8 +207,7 @@ tests/
 - Vector space: `CellSpace` over polygons of a `GeoDataFrame`, with the
   neighborhoods of `dissmodel.geo.vector`.
 - Several named placements per agent (TerraME's `placement` argument).
-- The remaining `logo` models (`Sugarscape`, `Heatbugs`, `SpatialPD`,
-  `Labyrinth`, `GrowingSociety`, `Overpopulation`).
+- The remaining `logo` models (`Sugarscape`, `Heatbugs`, `SpatialPD`).
 - Runs of the original models in `terrame-docker`, over many seeds, to
   compare distributions instead of single charts.
 

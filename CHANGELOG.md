@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased] — branch `feat/terrame-full-coverage`
+
+- Models ported from TerraME `logo` 0.5.6: `GrowingSociety`,
+  `Overpopulation` and `Labyrinth` (with the maps `room`, `crossRoom` and
+  `maze` transcribed from `data/*.labyrinth`). Written from the Lua code
+  before any golden output of these models existed; their comparison with
+  TerraME will come with terrame-goldens v0.2.0.
+- `examples/cli/run_logo.py`: the three new models.
+
 ## [0.2.0] — 2026-10-22
 
 Complete rewrite in the style of TerraME. The 0.1 API (agents as rows of a
