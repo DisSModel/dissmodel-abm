@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.3.0] — 2026-12-09
+
+- License: GPL-3.0-or-later (until 0.2.0: MIT). The models are ports of
+  TerraME's `logo` package, which is distributed under GPL-3.0.
+- Published on PyPI: `.github/workflows/publish.yml` builds the package
+  and uploads it with PyPI Trusted Publishing (no token) when a GitHub
+  release is published, as in `disslucc`.
+- Models ported from TerraME `logo` 0.5.6: `GrowingSociety`,
+  `Overpopulation` and `Labyrinth` (with the maps `room`, `crossRoom` and
+  `maze` transcribed from `data/*.labyrinth`). Written from the Lua code
+  before any golden output of these models existed. Compared with
+  terrame-goldens v0.2.0 (50 runs against 50), `GrowingSociety` and
+  `Overpopulation` agree by distribution; `Labyrinth` shows no sign of a
+  rule difference (terrame-extensions-benchmark, `exploratory/`).
+- `SpatialPD`, `Heatbugs` and `Sugarscape`: with them, every model of
+  `logo` 0.5.6 has a port (12 of 12). `SpatialPD` draws no random numbers
+  and matches terrame-goldens v0.2.0 in every cell for 200 steps; it is
+  missing from `logo`'s `load.lua`.
+  `Sugarscape` carries the sugar map of `data/default.pgm`. `Heatbugs` and
+  `Sugarscape` agree with terrame-goldens v0.2.0 by distribution.
+- `examples/cli/run_logo.py` and the Streamlit explorer: the six new models.
+
 ## [0.2.0] — 2026-10-22
 
 Complete rewrite in the style of TerraME. The 0.1 API (agents as rows of a

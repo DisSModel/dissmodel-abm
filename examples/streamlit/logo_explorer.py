@@ -16,14 +16,23 @@ import streamlit as st
 
 from dissmodel.core import Environment
 from dissmodel.visualization import Chart, RasterMap
-from dissmodel_abm.models import Ants, Disease, LifeCycle, PredatorPrey, Schelling, SingleAgent
-from dissmodel_abm.models import ants, life_cycle, predator_prey, schelling
+from dissmodel_abm.models import (
+    Ants, Disease, GrowingSociety, Heatbugs, Labyrinth, LifeCycle, Overpopulation, PredatorPrey,
+    Schelling, SingleAgent, SpatialPD, Sugarscape,
+)
+from dissmodel_abm.models import (
+    ants, growing_society, labyrinth, life_cycle, overpopulation, predator_prey, schelling, spatial_pd,
+)
 
 st.set_page_config(page_title="dissmodel-abm: logo models", layout="wide")
 st.title("TerraME logo models in dissmodel-abm")
 
 name = st.sidebar.selectbox(
-    "Model", ["Schelling", "PredatorPrey", "LifeCycle", "Ants", "Disease", "SingleAgent"]
+    "Model",
+    [
+        "Schelling", "PredatorPrey", "LifeCycle", "Ants", "Disease", "SingleAgent",
+        "GrowingSociety", "Overpopulation", "Labyrinth", "SpatialPD", "Heatbugs", "Sugarscape",
+    ],
 )
 seed = int(st.sidebar.number_input("Seed", min_value=0, value=0, step=1))
 
@@ -64,6 +73,41 @@ elif name == "Disease":
         contacts=st.sidebar.slider("contacts", 1, 20, 6),
         probability=st.sidebar.slider("probability", 0.05, 1.0, 0.25, step=0.05),
     )
+elif name == "GrowingSociety":
+    cls, band, colors, labels, final = (
+        GrowingSociety, "state", growing_society.COLORS, growing_society.LABELS, 60,
+    )
+    params = dict(
+        dim=st.sidebar.slider("dim", 5, 50, 20),
+        quantity=st.sidebar.slider("quantity", 1, 20, 1),
+    )
+elif name == "Overpopulation":
+    cls, band, colors, labels, final = (
+        Overpopulation, "state", overpopulation.COLORS, overpopulation.LABELS, 60,
+    )
+    params = dict(
+        dim=st.sidebar.slider("dim", 5, 50, 10),
+        quantity=st.sidebar.slider("quantity", 1, 50, 10),
+    )
+elif name == "Labyrinth":
+    cls, band, colors, labels, final = Labyrinth, "state", labyrinth.COLORS, labyrinth.LABELS, 1000
+    params = dict(
+        labyrinth=st.sidebar.selectbox("labyrinth", sorted(labyrinth.LABYRINTHS), index=2),
+        quantity=st.sidebar.slider("quantity", 1, 10, 1),
+    )
+elif name == "SpatialPD":
+    cls, band, colors, labels, final = SpatialPD, "strategy", spatial_pd.COLORS, spatial_pd.LABELS, 200
+    params = dict(dim=st.sidebar.slider("dim", 11, 201, 101, step=2))
+elif name == "Heatbugs":
+    cls, band, colors, labels, final = Heatbugs, "temp", None, None, 100
+    params = dict(
+        quantity=st.sidebar.slider("quantity", 1, 500, 50),
+        dim=st.sidebar.slider("dim", 20, 200, 100),
+        random_move_chance=st.sidebar.slider("random_move_chance", 0.0, 1.0, 0.5, step=0.05),
+    )
+elif name == "Sugarscape":
+    cls, band, colors, labels, final = Sugarscape, "sugar", None, None, 50
+    params = dict(init_pop=st.sidebar.slider("init_pop", 10, 1000, 400, step=10))
 else:
     cls, band, colors, labels, final = SingleAgent, "n_agents", {0: "#1a9850", 1: "#000000"}, {0: "empty", 1: "agent"}, 100
     params = dict(
@@ -83,7 +127,7 @@ if st.sidebar.button("Run"):
     model = cls(seed=seed, **params)
     if band is not None:  # Disease has no space, only the chart
         RasterMap(
-            backend=model.cs.backend,
+            backend=model.cs.backend if hasattr(model, "cs") else model.backend,
             band=band,
             title=name,
             color_map=colors,

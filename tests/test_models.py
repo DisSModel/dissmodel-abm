@@ -14,7 +14,13 @@ import numpy as np
 import pytest
 
 from dissmodel.core import Environment
-from dissmodel_abm.models import Ants, Disease, LifeCycle, PredatorPrey, Schelling, SingleAgent
+from dissmodel_abm.models import (
+    Ants, Disease, GrowingSociety, Heatbugs, Labyrinth, LifeCycle, Overpopulation, PredatorPrey,
+    Schelling, SingleAgent, SpatialPD, Sugarscape,
+)
+from dissmodel_abm.models import spatial_pd as pd_mod
+from dissmodel_abm.models import sugarscape as sugar_mod
+from dissmodel_abm.models import labyrinth as lab_mod
 from dissmodel_abm.models import ants as ants_mod
 from dissmodel_abm.models import predator_prey as pp_mod
 from dissmodel_abm.models import schelling as sch_mod
@@ -57,6 +63,11 @@ def digest(model) -> str:
         (LifeCycle, 40, {}),
         (Ants, 40, {"dimension": 30}),
         (Disease, 15, {"quantity": 300}),
+        (GrowingSociety, 25, {}),
+        (Overpopulation, 30, {}),
+        (Labyrinth, 200, {"labyrinth": "maze"}),
+        (Heatbugs, 30, {}),
+        (Sugarscape, 15, {}),
     ],
 )
 def test_same_seed_same_state(cls, steps, params):
@@ -270,3 +281,154 @@ def test_disease_peak_matches_reference_chart():
         steps.append(int(np.argmax(data)) + 1)
     assert 600 < np.median(peaks) < 720
     assert 9 <= np.median(steps) <= 11
+
+
+# -- GrowingSociety ----------------------------------------------------------------------------
+
+
+def test_growing_society_only_grows_and_children_share_the_parent_cell():
+    env = Environment(start_time=1, end_time=1)
+    m = GrowingSociety(seed=2)
+    sizes = [len(m.society)]
+    for _ in range(30):
+        m.execute()
+        sizes.append(len(m.society))
+    assert all(b >= a for a, b in zip(sizes, sizes[1:], strict=False))
+    assert m.cs.occupancy.sum() == len(m.society)
+    del env
+
+
+def test_growing_society_mean_growth_is_1_2_per_step():
+    # every agent reproduces with p = 0.2 and none dies: E[N_t] = 1.2^t
+    finals = [run(GrowingSociety, 15, seed=s).agents for s in range(200)]
+    assert abs(np.mean(finals) / 1.2 ** 15 - 1) < 0.15
+
+
+# -- Overpopulation ----------------------------------------------------------------------------
+
+
+def test_overpopulation_counts_match_the_space():
+    env = Environment(start_time=1, end_time=1)
+    m = Overpopulation(seed=4)
+    for _ in range(40):
+        m.execute()
+        assert m.agents == len(m.society) == m.cs.occupancy.sum()
+        assert m.full == (m.cs.occupancy > 0).sum() <= m.agents
+    del env
+
+
+def test_overpopulation_agent_with_crowded_neighborhood_dies():
+    env = Environment(start_time=1, end_time=1)
+    m = Overpopulation(seed=0, dim=3, quantity=9)  # full 3 x 3: no empty cell to move to
+    center = next(a for a in m.society if (a.cell.x, a.cell.y) == (1, 1))
+    center.execute()  # reproducing or not, its eight neighbors stay occupied
+    assert not center.is_alive  # 8 > 3
+    del env
+
+
+# -- Labyrinth ---------------------------------------------------------------------------------
+
+
+def test_labyrinth_maps_are_rectangular_and_have_one_exit():
+    for name, lines in lab_mod.LABYRINTHS.items():
+        grid = lab_mod.labyrinth_grid(lines)
+        assert (grid == lab_mod.EXIT).sum() == 1, name
+
+
+def test_labyrinth_agent_walks_on_empty_cells_until_it_finds_the_exit():
+    env = Environment(start_time=1, end_time=1)
+    m = Labyrinth(seed=1)
+    agent = m.society.agents[0]
+    for _ in range(1000):
+        m.execute()
+        if agent.done:
+            break
+        assert agent.cell.state == lab_mod.EMPTY
+    assert agent.done and agent.cell is None
+    assert m.found == 1 and (m.cs.backend.arrays["state"] == lab_mod.EXIT).sum() == 0
+    del env
+
+
+# -- SpatialPD ---------------------------------------------------------------------------------
+
+
+def test_spatial_pd_first_step_by_hand():
+    # the defector in the middle earns 8 x 1.88 = 15.04, its neighbors 8 x 1 = 8:
+    # the eight neighbors switch to defecting, nothing else changes
+    m = run(SpatialPD, 1, dim=11)
+    s = m.backend.arrays["strategy"]
+    assert s[5, 5] == pd_mod.NONCOOPERATE
+    block = s[4:7, 4:7].copy()
+    block[1, 1] = pd_mod.NEWNONCOOPERATE
+    assert (block == pd_mod.NEWNONCOOPERATE).all()
+    assert m.count(pd_mod.COOPERATE) == 11 * 11 - 9
+    assert m.backend.arrays["payoff"][5, 5] == pytest.approx(8 * 1.88)
+
+
+def test_spatial_pd_is_deterministic():
+    a = run(SpatialPD, 40, dim=41).backend.arrays["strategy"].copy()
+    b = run(SpatialPD, 40, dim=41).backend.arrays["strategy"].copy()
+    assert np.array_equal(a, b)
+
+
+# -- Heatbugs ----------------------------------------------------------------------------------
+
+
+def test_heatbugs_draws_and_invariants():
+    env = Environment(start_time=1, end_time=1)
+    m = Heatbugs(seed=3)
+    assert all(45 <= b.ideal_temp < 60 and 10 <= b.output_heat < 20 for b in m.society)
+    for _ in range(30):
+        m.execute()
+        assert len(m.society) == 50 == m.cs.occupancy.sum()
+        assert (m.cs.backend.arrays["temp"] >= 0).all()
+        assert (m.cs.backend.arrays["color"] <= 150).all()
+    del env
+
+
+def test_heatbugs_diffusion_adds_heat_to_the_neighbors_only():
+    env = Environment(start_time=1, end_time=1)
+    m = Heatbugs(seed=1, quantity=1)
+    bug = m.society.agents[0]
+    temp = m.cs.backend.arrays["temp"]
+    before = temp.copy()
+    bug.diffuse()
+    added = temp - before
+    here = (bug.cell.y, bug.cell.x)
+    assert added[here] == 0
+    assert np.isclose(added.sum(), len(bug.cell.neighborhood) * before[here] * 0.9 / 8)
+    del env
+
+
+# -- Sugarscape --------------------------------------------------------------------------------
+
+
+def test_sugarscape_map_is_the_one_of_logo():
+    grid = sugar_mod.sugar_map()
+    assert grid.shape == (50, 50)
+    values, counts = np.unique(grid, return_counts=True)
+    assert dict(zip(values.tolist(), counts.tolist(), strict=True)) == {0: 431, 1: 522, 2: 765, 3: 558, 4: 224}
+
+
+def test_sugarscape_invariants():
+    env = Environment(start_time=1, end_time=1)
+    m = Sugarscape(seed=4)
+    for _ in range(30):
+        m.execute()
+        occ = m.cs.occupancy
+        assert occ.max() <= 1 and occ.sum() == len(m.society)
+        a = m.cs.backend.arrays
+        assert (a["sugar"] <= a["max_sugar"]).all()
+        assert all(ag.sugar >= 0 and ag.age < ag.dieby for ag in m.society)
+    del env
+
+
+def test_sugarscape_neighborhood_is_a_cross_with_the_cell():
+    env = Environment(start_time=1, end_time=1)
+    m = Sugarscape(seed=0)
+    middle = m.cs.get(25, 25)
+    cells = m.cross(middle)
+    assert len(cells) == 25 and middle in cells
+    assert all(c.x == 25 or c.y == 25 for c in cells)
+    assert len(m.cross(m.cs.get(0, 0))) == 13
+    del env

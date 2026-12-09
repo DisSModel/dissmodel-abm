@@ -10,9 +10,10 @@ authors:
   - family-names: "Costa"
     given-names: "Sérgio Souza"
     orcid: "https://orcid.org/0000-0002-0232-4549"
-version: 0.2.0
-date-released: "2026-10-22"
-license: MIT
+version: 0.3.0
+date-released: "2026-12-09"
+license: GPL-3.0-or-later
+doi: "10.5281/zenodo.23593098"
 url: "https://github.com/DisSModel/dissmodel-abm"
 repository-code: "https://github.com/DisSModel/dissmodel-abm"
 keywords:
