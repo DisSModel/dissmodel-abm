@@ -154,7 +154,12 @@ compared with TerraME value by value. Two kinds of tests check the ports:
   [10.5281/zenodo.23592970](https://doi.org/10.5281/zenodo.23592970)), and
   20 runs of each port are compared with them at a few steps, with a
   Kolmogorov-Smirnov test and a test on the means
-  (`tests/goldens/` holds the extract and how it was made).
+  (`tests/goldens/` holds the extract and how it was made). The six
+  models added in 0.3.0 were compared with
+  [`terrame-goldens`](https://github.com/LambdaGeo/terrame-goldens) v0.2.0 ([10.5281/zenodo.25017783](https://doi.org/10.5281/zenodo.25017783))
+  (`exploratory/` of [`terrame-extensions-benchmark`](https://github.com/LambdaGeo/terrame-extensions-benchmark)):
+  `SpatialPD` matches TerraME cell by cell for 200 steps, and the others
+  agree with it by distribution.
 
 | Model | Variable, step | TerraME (50 seeds) | Port (20 seeds) |
 | --- | --- | --- | --- |
