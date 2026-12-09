@@ -1,0 +1,5 @@
+# Pinned so that the deployed demo is reproducible; bump together with releases.
+dissmodel==0.7.0
+dissmodel-abm==0.3.0
+streamlit>=1.30
+matplotlib
