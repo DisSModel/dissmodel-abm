@@ -4,9 +4,9 @@
 
 - License: GPL-3.0-or-later (until 0.2.0: MIT). The models are ports of
   TerraME's `logo` package, which is distributed under GPL-3.0.
-- Published on PyPI: `.github/workflows/python-publish.yml` builds and
-  uploads the package when a GitHub release is published (the same
-  workflow as `dissmodel`).
+- Published on PyPI: `.github/workflows/publish.yml` builds the package
+  and uploads it with PyPI Trusted Publishing (no token) when a GitHub
+  release is published, as in `disslucc`.
 - Models ported from TerraME `logo` 0.5.6: `GrowingSociety`,
   `Overpopulation` and `Labyrinth` (with the maps `room`, `crossRoom` and
   `maze` transcribed from `data/*.labyrinth`). Written from the Lua code

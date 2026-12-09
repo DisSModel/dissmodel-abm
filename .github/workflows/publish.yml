@@ -1,5 +1,7 @@
 name: Publish to PyPI
 
+# PyPI Trusted Publishing (no token): the publisher on pypi.org is
+# owner DisSModel, repository dissmodel-abm, workflow publish.yml.
 on:
   release:
     types: [published]
@@ -11,24 +13,16 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-
-      - name: Install build tools
-        run: |
-          python -m pip install --upgrade pip
-          pip install build
-
       - name: Build
-        run: python -m build
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+      - uses: actions/upload-artifact@v4
         with:
           name: release-dists
           path: dist/
@@ -38,16 +32,12 @@ jobs:
     needs: build
     permissions:
       id-token: write
-
     steps:
-      - name: Download artifact
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: release-dists
           path: dist/
-
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          password: ${{ secrets.PYPI_API_TOKEN }}
           packages-dir: dist/
