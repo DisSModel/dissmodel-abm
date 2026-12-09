@@ -1,5 +1,8 @@
 # dissmodel-abm
 
+[![PyPI](https://img.shields.io/pypi/v/dissmodel-abm)](https://pypi.org/project/dissmodel-abm/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23593098.svg)](https://doi.org/10.5281/zenodo.23593098)
+
 **TerraME-style agent-based modeling for [DisSModel](https://github.com/DisSModel/dissmodel).**
 
 Agents are Python objects, grouped in societies and placed in a cellular
@@ -29,9 +32,11 @@ interface. Version 0.2.0 replaces the 0.1.0 API (agents as rows of a
 ## Installation
 
 ```bash
-pip install -e .            # requires Python 3.11+ and dissmodel 0.6.6+
-pip install -e ".[viz]"     # matplotlib and streamlit, for the examples
+pip install dissmodel-abm          # requires Python 3.11+ and dissmodel 0.6.6+
+pip install "dissmodel-abm[viz]"   # matplotlib and streamlit, for the examples
 ```
+
+From a clone: `pip install -e .` (`pip install -e ".[viz]"` for the examples).
 
 ## A model in a few lines
 
@@ -224,7 +229,10 @@ pytest
 
 If you use dissmodel-abm, please cite it with the metadata in
 [`CITATION.cff`](CITATION.cff) (GitHub shows it under "Cite this
-repository").
+repository"). The DOI
+[10.5281/zenodo.23593098](https://doi.org/10.5281/zenodo.23593098) covers
+every version and resolves to the latest one; each release also has a DOI
+of its own on Zenodo.
 
 ## License
 
